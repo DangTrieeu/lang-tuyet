@@ -1,0 +1,2 @@
+html, body, #root { height: 100%; margin: 0; background: #070d20; overflow: hidden; }
+.stage { position: fixed; inset: 0; touch-action: none; }
