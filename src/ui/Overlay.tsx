@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
-import { addShake } from '../core/live'
+import { addShake, live } from '../core/live'
 import { SECRET_IDS, useApp, useTheme } from '../core/store'
 import { CreatePanel } from './CreatePanel'
 import { Letter } from './Letter'
 import { TopBar } from './TopBar'
-import { Fade, IconEnter, IconSend, themeVars } from './util'
+import { Fade, IconEnter, IconSend, SwipeDemo, themeVars } from './util'
 
 const BULB_COLORS = ['#ffcf6b', '#ff6a55', '#7fd6ff', '#fff1cf', '#ff9bb0', '#a4f0d5']
 const BULBS = 13
@@ -98,12 +98,20 @@ function Intro() {
   )
 }
 
+/** Gợi ý "chạm thử" chỉ hiện một lần mỗi phiên, sau khi làng thức xong. */
+let secretsTipDone = false
+const SECRETS_TIP = 'Thử chạm vào người tuyết, ngôi nhà và cây thông nhé.'
+
 function Secrets() {
   const found = useApp((s) => s.secrets.length)
+  const awakened = useApp((s) => s.awakened)
   const [toast, setToast] = useState('')
   const prev = useRef(found)
+  const tipTimer = useRef(0)
   useEffect(() => {
     if (found > prev.current) {
+      window.clearTimeout(tipTimer.current)
+      secretsTipDone = true
       setToast(found >= SECRET_IDS.length ? 'Đủ ba bí mật rồi. Nhìn lên mặt trăng nhé.' : `Bạn vừa tìm được một bí mật (${found}/${SECRET_IDS.length})`)
       const id = setTimeout(() => setToast(''), 3600)
       prev.current = found
@@ -111,29 +119,66 @@ function Secrets() {
     }
     prev.current = found
   }, [found])
+  // Làng thức dậy xong (live.wake chạm 1) mà chưa tìm được bí mật nào thì nhắc một lần.
+  useEffect(() => {
+    if (!awakened || secretsTipDone) return
+    const poll = window.setInterval(() => {
+      if (live.wake < 1) return
+      window.clearInterval(poll)
+      if (secretsTipDone || useApp.getState().secrets.length > 0) return
+      secretsTipDone = true
+      setToast(SECRETS_TIP)
+      tipTimer.current = window.setTimeout(() => setToast((t) => (t === SECRETS_TIP ? '' : t)), 7000)
+    }, 300)
+    return () => window.clearInterval(poll)
+  }, [awakened])
+  useEffect(() => () => window.clearTimeout(tipTimer.current), [])
   return (
     <>
       <div className={`secrets${found >= SECRET_IDS.length ? ' done' : ''}`} title="Bí mật" role="img" aria-label={`Bí mật đã tìm thấy: ${found} trên ${SECRET_IDS.length}`}>
         {SECRET_IDS.map((id, i) => <i key={id} className={i < found ? 'on' : ''} />)}
+        {awakened && <span className="secrets-label" aria-hidden="true">Bí mật {found}/{SECRET_IDS.length}</span>}
       </div>
       <div role="status" aria-live="polite">{toast && <p className="toast">{toast}</p>}</div>
     </>
   )
 }
 
+/** Sau chừng này ms vào cảnh mà chưa lắc: gợi ý nổi bật hơn và quả cầu tự lắc nhẹ mời gọi (một lần). */
+const SHAKE_NUDGE_MS = 8000
+let shakeInvited = false
+
 function Explore() {
   const awakened = useApp((s) => s.awakened)
   const giftOpened = useApp((s) => s.giftOpened)
+  const reduced = useApp((s) => s.reducedMotion)
   const setPhase = useApp((s) => s.setPhase)
   const openGift = useApp((s) => s.openGift)
+  const [nudge, setNudge] = useState(false)
+  const touch = useRef(matchMedia('(pointer: coarse)').matches).current
+  useEffect(() => {
+    if (awakened) {
+      setNudge(false)
+      return
+    }
+    const id = setTimeout(() => {
+      setNudge(true)
+      if (!shakeInvited && !reduced) {
+        shakeInvited = true
+        addShake(0.5, 1, 0.2) // đủ để tuyết khẽ xoáy, chưa đủ để đánh thức làng
+      }
+    }, SHAKE_NUDGE_MS)
+    return () => clearTimeout(id)
+  }, [awakened, reduced])
   return (
     <div className="screen">
       <Secrets />
       <div className="hud-bottom">
         {!awakened ? (
-          <button type="button" key="shake" className="hint" onClick={() => addShake(0.9, (Math.random() - 0.5) * 2, 0.4)}>
-            Lắc thử xem
-            <small>Kéo quả cầu, hoặc lắc điện thoại</small>
+          <button type="button" key="shake" className={`hint shake-hint${nudge ? ' nudge' : ''}`} onClick={() => addShake(1.3, (Math.random() - 0.5) * 2, 0.4)}>
+            <SwipeDemo />
+            Kéo thật nhanh qua lại để lắc
+            <small>{touch ? 'Hoặc lắc điện thoại' : 'Hoặc nhấn phím Space hai lần'}</small>
           </button>
         ) : !giftOpened ? (
           <button type="button" key="gift" className="hint" onClick={openGift}>

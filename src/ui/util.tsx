@@ -125,6 +125,13 @@ export const IconCheck = () => (
 export const IconGift = () => (
   <svg {...svg} width={20} height={20}><rect x="4" y="10" width="16" height="10" rx="2" /><path d="M3 7h18v3H3zM12 7v13M12 7c-1-3.5-5-4-5-1.6C7 7 9 7 12 7zM12 7c1-3.5 5-4 5-1.6C17 7 15 7 12 7z" /></svg>
 )
+/** Minh họa "kéo qua kéo lại": ngón tay (chấm) chạy ngang giữa hai mũi tên. */
+export const SwipeDemo = () => (
+  <svg className="swipe" width="64" height="24" viewBox="0 0 64 24" aria-hidden="true" focusable="false">
+    <path d="M8 12h48M14 6l-6 6 6 6M50 6l6 6-6 6" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" opacity="0.5" />
+    <circle className="dot" cx="32" cy="12" r="5.5" fill="#ffd9a8" />
+  </svg>
+)
 export const IconEnter = () => (
   <svg {...svg} width={20} height={20}><path d="M5 12h14M13 6l6 6-6 6" /></svg>
 )
