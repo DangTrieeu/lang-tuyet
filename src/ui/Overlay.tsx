@@ -101,6 +101,9 @@ function Intro() {
 /** Gợi ý "chạm thử" chỉ hiện một lần mỗi phiên, sau khi làng thức xong. */
 let secretsTipDone = false
 const SECRETS_TIP = 'Thử chạm vào người tuyết, ngôi nhà và cây thông nhé.'
+/** Nhắc một lần sau chuyến bay đầu của ông già Noel: chạm mặt trăng để gọi lại. */
+let moonTipDone = false
+const MOON_TIP = 'Chạm vào mặt trăng để gọi lại ông già Noel.'
 
 function Secrets() {
   const found = useApp((s) => s.secrets.length)
@@ -133,6 +136,14 @@ function Secrets() {
     return () => window.clearInterval(poll)
   }, [awakened])
   useEffect(() => () => window.clearTimeout(tipTimer.current), [])
+  const santaSeen = useApp((s) => s.santaSeen)
+  useEffect(() => {
+    if (!santaSeen || moonTipDone) return
+    moonTipDone = true
+    setToast(MOON_TIP)
+    const id = window.setTimeout(() => setToast((t) => (t === MOON_TIP ? '' : t)), 9000)
+    return () => window.clearTimeout(id)
+  }, [santaSeen])
   return (
     <>
       <div className={`secrets${found >= SECRET_IDS.length ? ' done' : ''}`} title="Bí mật" role="img" aria-label={`Bí mật đã tìm thấy: ${found} trên ${SECRET_IDS.length}`}>

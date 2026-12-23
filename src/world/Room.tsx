@@ -10,6 +10,23 @@ import { acquireGlow, Builder, disposeSoon, makeBokehTexture, mix, releaseGlow, 
 import { Santa } from './Santa'
 import { makeWoodTexture } from './wood'
 
+/** Chạm mặt trăng gọi ông già Noel bay lại; chỉ mở sau khi người dùng đã thấy chuyến đầu. */
+const moonTap = {
+  onClick: (e: { delta: number; stopPropagation: () => void }) => {
+    const s = useApp.getState()
+    if (s.phase !== 'explore' || !s.santaSeen || e.delta >= 6) return
+    e.stopPropagation()
+    s.callSanta()
+  },
+  onPointerOver: () => {
+    const s = useApp.getState()
+    if (s.phase === 'explore' && s.santaSeen) document.body.style.cursor = 'pointer'
+  },
+  onPointerOut: () => {
+    document.body.style.cursor = ''
+  },
+}
+
 /* Toạ độ phòng: tường sau ở z = WALL_Z, cửa sổ khoét trong tường. */
 export const WALL_Z = -10.5
 export const WIN = { x0: -4.7, x1: 0.9, y0: -0.45, y1: 7.8 }
@@ -209,9 +226,14 @@ function Backdrop({ theme }: { theme: Theme }) {
       <points geometry={stars}>
         <pointsMaterial color={mix(theme.moon, '#ffffff', 0.6)} size={2.2} sizeAttenuation={false} fog={false} />
       </points>
-      <mesh position={[-4.9, 4.7, SKY_Z + 10]}>
+      <mesh position={[-4.9, 4.7, SKY_Z + 10]} {...moonTap}>
         <sphereGeometry args={[1.9, 32, 24]} />
         <meshBasicMaterial map={moonTex} color={moonCol} toneMapped={false} />
+      </mesh>
+      {/* vùng chạm vô hình rộng hơn mặt trăng, cho ngón tay */}
+      <mesh position={[-4.9, 4.7, SKY_Z + 10]} {...moonTap}>
+        <sphereGeometry args={[2.8, 12, 8]} />
+        <meshBasicMaterial colorWrite={false} depthWrite={false} />
       </mesh>
       <sprite position={[-4.9, 4.7, SKY_Z + 9]} scale={[11, 11, 1]}>
         <spriteMaterial map={glowTex} color={mix(theme.moon, theme.night, 0.3)} transparent opacity={0.55} blending={THREE.AdditiveBlending} depthWrite={false} toneMapped={false} />

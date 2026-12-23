@@ -45,9 +45,17 @@ export class CameraRig {
   private shiftX = 0
   private shiftY = 0
   private viewOn = false
+  /** thời gian còn lại (giây) camera tự dịu dàng quay về hướng cửa sổ; người dùng chạm vào là hủy */
+  private guideLeft = 0
+
+  /** Dẫn camera về tư thế nghỉ (nhìn thẳng cửa sổ, zoom chuẩn) trong chừng này giây; kéo tay là dừng ngay. */
+  guideToRest(seconds: number) {
+    this.guideLeft = seconds
+  }
 
   /** Kéo chậm: đổi góc mục tiêu (rad). */
   rotate(dyaw: number, dpitch: number) {
+    this.guideLeft = 0
     this.yawT = clamp(this.yawT + dyaw, -LIMITS.yaw, LIMITS.yaw)
     this.pitchT = clamp(this.pitchT + dpitch, LIMITS.pitchMin, LIMITS.pitchMax)
     this.idle = 0
@@ -55,17 +63,20 @@ export class CameraRig {
 
   /** Zoom theo hệ số nhân (<1 là lại gần). */
   zoomBy(factor: number) {
+    this.guideLeft = 0
     this.zoomT = clamp(this.zoomT * factor, LIMITS.zoomMin, LIMITS.zoomMax)
     this.idle = 0
   }
 
   /** Thả tay: tiếp tục trôi theo vận tốc rồi tắt dần. */
   fling(yawVel: number, pitchVel: number) {
+    this.guideLeft = 0
     this.yawVel = clamp(yawVel, -4, 4)
     this.pitchVel = clamp(pitchVel, -3, 3)
   }
 
   touch() {
+    this.guideLeft = 0
     this.idle = 0
   }
 
@@ -89,6 +100,12 @@ export class CameraRig {
       if (Math.abs(this.yawVel) < 0.002 && Math.abs(this.pitchVel) < 0.002) this.yawVel = this.pitchVel = 0
     }
 
+    if (this.guideLeft > 0 && !this.dragging) {
+      this.guideLeft -= dt
+      this.yawT = damp(this.yawT, REST_YAW, 2.2, dt)
+      this.pitchT = damp(this.pitchT, REST_PITCH, 2.2, dt)
+      this.zoomT = damp(this.zoomT, 1, 2.2, dt)
+    }
     this.yaw = damp(this.yaw, this.yawT, 9, dt)
     this.pitch = damp(this.pitch, this.pitchT, 9, dt)
     this.zoom = damp(this.zoom, this.zoomT, 8, dt)

@@ -112,6 +112,7 @@ export function Director() {
 
     // máy trạng thái
     story.update(dt)
+    if (story.takeSantaCue() && !app.reducedMotion) rig.guideToRest(3.5)
     if (app.phase === 'intro' && (app.reducedMotion || rig.intro >= 1)) app.setPhase('explore')
 
     // camera

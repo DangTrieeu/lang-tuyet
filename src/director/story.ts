@@ -34,6 +34,8 @@ export class Story {
   private santaStarted = false
   private santaP = 0
   private seenSecrets = 0
+  private seenCall = 0
+  private santaCue = false
 
   update(dt: number) {
     const app = useApp.getState()
@@ -149,13 +151,31 @@ export class Story {
       this.seenSecrets = found
     }
     if (debugPins.santa !== undefined) return
+    const app = useApp.getState()
     if (!this.santaStarted && found >= SECRET_IDS.length) {
       this.santaStarted = true
-      useApp.getState().playSfx('sleigh')
+      this.santaCue = true // chuyến đầu: Director dẫn camera về phía cửa sổ
+      app.playSfx('sleigh')
+    }
+    // người dùng chạm mặt trăng: bay lại (chỉ khi chuyến trước đã xong)
+    if (app.santaCall !== this.seenCall) {
+      this.seenCall = app.santaCall
+      if (this.santaStarted && this.santaP >= 1) {
+        this.santaP = 0
+        app.playSfx('sleigh')
+      }
     }
     if (this.santaStarted && this.santaP < 1) {
       this.santaP = Math.min(1, this.santaP + dt / SANTA_SECONDS)
       live.santa = this.santaP
+      if (this.santaP >= 1 && !app.santaSeen) useApp.setState({ santaSeen: true })
     }
+  }
+
+  /** true đúng một lần khi chuyến bay đầu tiên bắt đầu. */
+  takeSantaCue(): boolean {
+    const c = this.santaCue
+    this.santaCue = false
+    return c
   }
 }

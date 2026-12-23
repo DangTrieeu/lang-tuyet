@@ -34,6 +34,10 @@ export interface AppState {
   awakened: boolean
   secrets: SecretId[]
   giftOpened: boolean
+  /** ông già Noel đã bay xong ít nhất một chuyến (mở khóa việc chạm mặt trăng để gọi lại) */
+  santaSeen: boolean
+  /** tăng mỗi lần người dùng gọi ông già Noel bay lại; Director/Story lắng nghe */
+  santaCall: number
   /** chữ tuyết sẽ xếp; đổi chuỗi hoặc nonce để xếp lại */
   snowText: { text: string; nonce: number }
   sfx: { name: Sfx; nonce: number }
@@ -46,6 +50,7 @@ export interface AppState {
   awaken: () => void
   findSecret: (id: SecretId) => void
   openGift: () => void
+  callSanta: () => void
   writeInSnow: (text: string) => void
   playSfx: (name: Sfx) => void
 }
@@ -61,6 +66,8 @@ export const useApp = create<AppState>((set, get) => ({
   awakened: false,
   secrets: [],
   giftOpened: false,
+  santaSeen: false,
+  santaCall: 0,
   snowText: { text: '', nonce: 0 },
   sfx: { name: 'click', nonce: 0 },
 
@@ -82,6 +89,10 @@ export const useApp = create<AppState>((set, get) => ({
     if (get().phase !== 'explore') return
     set({ phase: 'gift', giftOpened: true })
     get().playSfx('gift')
+  },
+  callSanta: () => {
+    const s = get()
+    if (s.phase === 'explore' && s.santaSeen) set({ santaCall: s.santaCall + 1 })
   },
   writeInSnow: (text) => set((s) => ({ snowText: { text, nonce: s.snowText.nonce + 1 } })),
   playSfx: (name) => set((s) => ({ sfx: { name, nonce: s.sfx.nonce + 1 } })),
