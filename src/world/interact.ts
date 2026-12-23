@@ -1,9 +1,10 @@
+import { justDragged } from '../core/live'
 import { useApp } from '../core/store'
 
 /** Chỉ cho chạm khi đã vào pha khám phá, đã thức dậy, và không phải cú kéo. */
 export function canTouch(e: { delta: number }) {
   const s = useApp.getState()
-  return s.phase === 'explore' && s.awakened && e.delta < 6
+  return s.phase === 'explore' && s.awakened && e.delta < 6 && !justDragged()
 }
 export function touchable() {
   const s = useApp.getState()

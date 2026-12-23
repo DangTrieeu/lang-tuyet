@@ -2,6 +2,7 @@ import { useFrame } from '@react-three/fiber'
 import { useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
 import { TABLE_Y } from '../core/layout'
+import { justDragged } from '../core/live'
 import type { Theme } from '../core/palette'
 import { QUALITY } from '../core/quality'
 import { useApp, useTheme } from '../core/store'
@@ -14,7 +15,7 @@ import { makeWoodTexture } from './wood'
 const moonTap = {
   onClick: (e: { delta: number; stopPropagation: () => void }) => {
     const s = useApp.getState()
-    if (s.phase !== 'explore' || !s.santaSeen || e.delta >= 6) return
+    if (s.phase !== 'explore' || !s.santaSeen || e.delta >= 6 || justDragged()) return
     e.stopPropagation()
     s.callSanta()
   },

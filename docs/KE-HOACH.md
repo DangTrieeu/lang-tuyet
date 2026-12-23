@@ -28,11 +28,11 @@
 
 ## Các mốc
 - [x] **0. Khung:** cấu hình, store, tọa độ, theme, preset chất lượng, stub cho từng module
-- [ ] **1. Bốn agent làm song song:** thế giới 3D, tuyết và kính, giao diện, đạo diễn và âm thanh
-- [ ] **2. Ghép:** build sạch, hình ảnh thống nhất, đi hết hành trình trên desktop và mobile
-- [ ] **3. Góp ý:** người dùng xem trên máy thật, chỉnh nhịp và hình ảnh
-- [ ] **4. Kiểm thử độc lập** và sửa lỗi
-- [ ] **5. Deploy:** ảnh OG, thẻ meta, Vercel, thử iPhone Safari, Android Chrome, Zalo, Messenger
+- [x] **1. Bốn agent làm song song:** thế giới 3D, tuyết và kính, giao diện, đạo diễn và âm thanh
+- [x] **2. Ghép:** build sạch, hình ảnh thống nhất, đi hết hành trình trên desktop và mobile
+- [x] **3. Góp ý:** người dùng xem trên máy thật, chỉnh nhịp và hình ảnh
+- [ ] **4. Kiểm thử độc lập** và sửa lỗi (đã chạy, đã sửa 3 lỗi đầu; còn lại xem `docs/NHAT-KY-VA-KIEM-THU.md`)
+- [ ] **5. Deploy:** ảnh OG, thẻ meta, Vercel (đã xong); còn thử iPhone Safari, Android Chrome, Zalo, Messenger
 
 ## Rủi ro cần nhớ
 - **Rò rỉ WebGL:** thứ gì tạo bằng `new` thì phải `dispose()`. Chỉ một `<Canvas>`.

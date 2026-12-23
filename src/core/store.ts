@@ -41,6 +41,8 @@ export interface AppState {
   /** chữ tuyết sẽ xếp; đổi chuỗi hoặc nonce để xếp lại */
   snowText: { text: string; nonce: number }
   sfx: { name: Sfx; nonce: number }
+  /** trình duyệt vừa thu hồi ngữ cảnh WebGL (vd. iOS khi chạy nền): cảnh trống, cần tải lại */
+  contextLost: boolean
 
   setPhase: (p: Phase) => void
   setQuality: (q: Quality, byUser?: boolean) => void
@@ -53,6 +55,7 @@ export interface AppState {
   callSanta: () => void
   writeInSnow: (text: string) => void
   playSfx: (name: Sfx) => void
+  setContextLost: (v: boolean) => void
 }
 
 export const useApp = create<AppState>((set, get) => ({
@@ -70,6 +73,7 @@ export const useApp = create<AppState>((set, get) => ({
   santaCall: 0,
   snowText: { text: '', nonce: 0 },
   sfx: { name: 'click', nonce: 0 },
+  contextLost: false,
 
   setPhase: (phase) => set({ phase }),
   setQuality: (quality, byUser = false) => {
@@ -96,6 +100,7 @@ export const useApp = create<AppState>((set, get) => ({
   },
   writeInSnow: (text) => set((s) => ({ snowText: { text, nonce: s.snowText.nonce + 1 } })),
   playSfx: (name) => set((s) => ({ sfx: { name, nonce: s.sfx.nonce + 1 } })),
+  setContextLost: (contextLost) => set({ contextLost }),
 }))
 
 export const useTheme = () => THEMES[useApp((s) => s.theme)]

@@ -12,6 +12,10 @@ export function boot() {
   s.setReducedMotion(mq.matches)
   mq.addEventListener('change', (e) => useApp.getState().setReducedMotion(e.matches))
 
+  // Dán link quà khác vào thanh địa chỉ của tab đang mở chỉ đổi phần sau dấu #, trình duyệt không tải lại:
+  // tải lại để đọc đúng thiệp mới.
+  addEventListener('hashchange', () => location.reload())
+
   const card = readCardFromUrl()
   if (card) useApp.setState({ received: card, theme: card.theme })
 

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { addShake, live } from '../core/live'
 import { SECRET_IDS, useApp, useTheme } from '../core/store'
+import { ContextLost } from './ContextLost'
 import { CreatePanel } from './CreatePanel'
 import { Letter } from './Letter'
 import { TopBar } from './TopBar'
@@ -223,6 +224,7 @@ export function Overlay() {
       {phase === 'gift' && <Letter />}
       {phase === 'create' && <CreatePanel onClose={() => setPhase('explore')} />}
       <TopBar />
+      <ContextLost />
     </div>
   )
 }

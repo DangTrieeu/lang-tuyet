@@ -1,4 +1,4 @@
-import { addShake } from '../core/live'
+import { addShake, markDragEnd } from '../core/live'
 import type { CameraRig } from './cameraRig'
 
 const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v))
@@ -10,6 +10,8 @@ const smoothstep = (a: number, b: number, x: number) => {
 /** Tốc độ (số lần cạnh ngắn của viewport / giây) để coi là "lắc" thay vì "xoay". */
 const SHAKE_SPEED = 1.6
 const MIN_SAMPLE_MS = 10
+/** Nét kéo dài hơn mức này (px) thì không còn được coi là chạm. */
+const DRAG_TAP_PX = 12
 /** Một chiều kéo nhanh phải đảo chiều trong khoảng này mới tính là lắc. */
 const REVERSAL_WINDOW_MS = 420
 
@@ -35,6 +37,9 @@ export function attachPointerControls(el: HTMLElement, rig: CameraRig, opt: Opti
   let vx = 0, vy = 0
   let fastDX = 0, fastDY = 0, fastT = -1e9
   let rotVelYaw = 0, rotVelPitch = 0
+  /** tổng quãng đường nét kéo hiện tại (px) và có lắc trong nét này không */
+  let pathLen = 0
+  let shook = false
 
   const size = () => Math.max(240, Math.min(el.clientWidth || innerWidth, el.clientHeight || innerHeight))
 
@@ -44,6 +49,8 @@ export function attachPointerControls(el: HTMLElement, rig: CameraRig, opt: Opti
     vx = vy = 0
     fastT = -1e9
     rotVelYaw = rotVelPitch = 0
+    pathLen = 0
+    shook = false
   }
 
   const onDown = (e: PointerEvent) => {
@@ -79,6 +86,7 @@ export function attachPointerControls(el: HTMLElement, rig: CameraRig, opt: Opti
     }
     if (!opt.enabled()) return
 
+    pathLen += Math.hypot(e.clientX - lastX, e.clientY - lastY)
     accX += e.clientX - lastX
     accY += e.clientY - lastY
     lastX = e.clientX
@@ -102,6 +110,7 @@ export function attachPointerControls(el: HTMLElement, rig: CameraRig, opt: Opti
       if (e.timeStamp - fastT < REVERSAL_WINDOW_MS && ux * fastDX + uy * fastDY < -0.35) {
         const strength = 0.3 + 0.6 * clamp((speed - SHAKE_SPEED) / (SHAKE_SPEED * 2.5), 0, 1)
         addShake(strength, ux, -uy)
+        shook = true
       }
       fastDX = ux
       fastDY = uy
@@ -122,6 +131,8 @@ export function attachPointerControls(el: HTMLElement, rig: CameraRig, opt: Opti
     pointers.delete(e.pointerId)
     if (pointers.size === 0) {
       rig.dragging = false
+      // kéo xa hoặc vừa lắc: cú thả tay này không phải là một cú chạm (kể cả khi thả đúng chỗ bấm xuống)
+      if (shook || pathLen > DRAG_TAP_PX) markDragEnd()
       // chỉ giữ quán tính nếu còn đang di chuyển ngay trước khi thả
       if (e.timeStamp - lastT < 90) rig.fling(rotVelYaw, rotVelPitch)
       window.removeEventListener('pointermove', onMove)

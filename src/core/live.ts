@@ -26,6 +26,15 @@ export const live = {
 /** Khi focus = 1, đèn phòng (trăng, bầu trời, nến) còn lại bấy nhiêu phần. */
 export const ROOM_LEFT_AT_FOCUS = 0.38
 
+/** Thời điểm (performance.now) một cú kéo/lắc vừa kết thúc; dùng để không tính cú thả tay đó là một cú chạm. */
+let dragEndedAt = -1e9
+export function markDragEnd() {
+  dragEndedAt = performance.now()
+}
+export function justDragged(ms = 350): boolean {
+  return performance.now() - dragEndedAt < ms
+}
+
 /** strength ~0..1 cho mỗi cú giật chuột/cảm biến. */
 export function addShake(strength: number, x = 0, y = 0) {
   live.impulse = Math.min(1.5, live.impulse + Math.max(0, strength))

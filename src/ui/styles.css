@@ -323,3 +323,14 @@ h1, h2, h3, p { margin: 0; }
 @media (prefers-reduced-motion: reduce) {
   .ui *, .fb * { animation-duration: 0.01ms !important; animation-delay: 0ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
 }
+
+/* ------------------------------------------------------------------ */
+/* Mất ngữ cảnh WebGL                                                   */
+/* ------------------------------------------------------------------ */
+.ctxlost {
+  position: absolute; inset: 0; z-index: 60; display: grid; place-items: center; padding: 24px; pointer-events: auto;
+  background: rgba(5, 8, 20, 0.78); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); animation: fade-in 0.4s ease both;
+}
+.ctxlost-card { display: grid; gap: 14px; justify-items: center; max-width: 380px; text-align: center; color: #fff3dc; }
+.ctxlost-card h2 { font-family: var(--font-title, inherit); font-size: 26px; }
+.ctxlost-card p { font-size: 15px; line-height: 1.5; color: var(--ink-dim); }
