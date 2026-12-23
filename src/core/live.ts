@@ -17,9 +17,14 @@ export const live = {
   giftOpen: 0,
   /** 0..1 ông già Noel bay ngang; 0 hoặc 1 = không hiển thị */
   santa: 0,
+  /** 0..1 độ "tập trung": phòng tối đi để làng và cây thông sáng đèn nổi bật hơn. Director ghi; ánh sáng phòng đọc. */
+  focus: 0,
   /** xung lắc chờ xử lý, Director đọc rồi đưa về 0 */
   impulse: 0,
 }
+
+/** Khi focus = 1, đèn phòng (trăng, bầu trời, nến) còn lại bấy nhiêu phần. */
+export const ROOM_LEFT_AT_FOCUS = 0.38
 
 /** strength ~0..1 cho mỗi cú giật chuột/cảm biến. */
 export function addShake(strength: number, x = 0, y = 0) {

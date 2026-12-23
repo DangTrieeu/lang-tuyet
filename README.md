@@ -5,7 +5,7 @@ Quả cầu tuyết 3D: lắc để đánh thức ngôi làng, mở quà, gửi 
 ```bash
 npm ci
 npx playwright install --with-deps chromium   # chỉ cần cho script chụp ảnh, sẽ hỏi mật khẩu sudo
-npm run dev                                    # http://localhost:5173
+npm run dev                                    # http://localhost:5170
 ```
 
 Đây mới là khung: trang chạy được nhưng còn trống, phần hình ảnh do các agent dựng.

@@ -7,7 +7,7 @@ Bạn phụ trách `src/ui/*` và `public/*`. Đọc `CLAUDE.md` và toàn bộ 
 1. **share.ts**: giữ hai hàm `readCardFromUrl()` và `cardUrl(card)`. Mã hóa JSON sang base64url (UTF-8 đúng dấu tiếng Việt) đặt sau `#q=` để lời chúc không gửi lên server. Khi đọc: kiểm tra kiểu, cắt theo CARD_LIMITS, theme lạ thì về mặc định, link hỏng thì trả null chứ không ném lỗi.
 2. **Overlay** theo `phase`:
    - `loading`: thanh tiến trình là dây đèn sáng dần.
-   - `ready`: "Lan ơi, có quà cho bạn" nếu có `received.to`, nút "Mở quà"; chạm thì `setPhase('intro')`.
+   - `ready`: "Lan ơi, có quà cho bạn" nếu có `received.to`, nút "Bước vào làng"; chạm thì `setPhase('intro')`.
    - `intro`: nút "Bỏ qua" (`setPhase('explore')`).
    - `explore`: gợi ý "Lắc thử xem" tới khi `awakened`, sau đó gợi ý chạm hộp quà; bộ đếm 3 bí mật kín đáo; nút "Gửi quả cầu của bạn".
    - `gift`: lời chúc hiện như bức thư, có thư mặc định khi `received` là null; đóng thì về `explore`.

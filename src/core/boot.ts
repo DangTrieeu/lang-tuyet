@@ -22,7 +22,7 @@ export function boot() {
     if (quality) s.setQuality(quality, true)
     const phase = q.get('phase') as Phase | null
     if (phase) debugPhase.value = phase
-    for (const [param, key] of [['wake', 'wake'], ['form', 'nameForm'], ['energy', 'energy'], ['gift', 'giftOpen'], ['santa', 'santa']] as const) {
+    for (const [param, key] of [['wake', 'wake'], ['form', 'nameForm'], ['energy', 'energy'], ['gift', 'giftOpen'], ['santa', 'santa'], ['focus', 'focus']] as const) {
       const v = q.get(param)
       if (v !== null) { live[key] = Number(v); debugPins[key] = Number(v) }
     }
@@ -33,4 +33,4 @@ export function boot() {
 /** Pha cần nhảy tới sau khi cảnh sẵn sàng (chỉ khi ?debug). */
 export const debugPhase: { value: Phase | null } = { value: null }
 /** Các giá trị live bị ghim khi ?debug; Director phải tôn trọng. */
-export const debugPins: Partial<Record<'wake' | 'nameForm' | 'energy' | 'giftOpen' | 'santa', number>> = {}
+export const debugPins: Partial<Record<'wake' | 'nameForm' | 'energy' | 'giftOpen' | 'santa' | 'focus', number>> = {}
